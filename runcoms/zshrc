@@ -74,7 +74,7 @@ fi
 # macOS
 if [[ "$OSTYPE" == darwin* ]]; then
   test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
-  # Homebrew upgrade helpers: brew-up (formulae) and brew-up-casks (sequential cask upgrades)
+  # Homebrew upgrade helpers: brew-up (formulae) and brew-up-casks (sequential --no-quit cask upgrades + fzf restart picker)
   source "${ZDOTDIR:-$HOME}/.zprezto/runcoms/zshrc.d/brew.zsh"
 fi
 
