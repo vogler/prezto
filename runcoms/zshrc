@@ -78,6 +78,20 @@ if [[ "$OSTYPE" == darwin* ]]; then
   source "${ZDOTDIR:-$HOME}/.zprezto/runcoms/zshrc.d/brew.zsh"
 fi
 
+# Report CWD changes immediately via OSC 7 on `chpwd` (not only on `precmd`).
+# Shell integrations like iTerm2's only report CWD in `precmd` (after a command/function finishes), so functions that `cd` and then launch an interactive program (e.g. `gn`, `opencode-sessions`, `cd foo && agy`) would otherwise leave the tab CWD on the parent dir.
+# Uses standard OSC 7 with full pure-zsh byte-level percent-encoding (no external forks) so it works across Rex, Ghostty, iTerm2, Terminal.app, and tmux, including paths with Umlauts/spaces/special chars.
+function _report_cwd_osc7 {
+  [[ -o interactive && -t 1 && $ZSH_SUBSHELL -eq 0 && -z "$STY" && $TERM != (dumb|linux) ]] || return 0
+  emulate -L zsh
+  setopt EXTENDED_GLOB NO_MULTIBYTE
+  local MATCH MBEGIN MEND
+  local encoded="${PWD//(#m)[^\/._~A-Za-z0-9-]/%${(l:2::0:)$(([##16]#MATCH))}}"
+  builtin printf '\e]7;file://%s%s\a' "$HOST" "$encoded"
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _report_cwd_osc7
+
 # shell
 # alias v='NVIM_APPNAME=nvim-astro nvim' # 2024-08-28 18:53
 alias v=nvim # ~/.config/nvim -> nvim-astro
