@@ -581,7 +581,16 @@ function gn {
     echo "Usage: gn <directory>"
     return 1
   fi
-  mkdir -p "$1" && cd "$1" && git init && agy --add-dir "$(realpath .)"
+  mkdir -p "$1" && cd "$1" || return 1
+  if [[ -n "$REX_BLOCK" ]] && (( $+commands[rex] )); then
+    local session_info win_count
+    session_info=$(rex session inspect --json 2>/dev/null || true)
+    win_count=$(print -r -- "$session_info" | jq -r '.windows | length // empty' 2>/dev/null || true)
+    if [[ "$win_count" == "1" ]]; then
+      rex session rename "${PWD:t}" 2>/dev/null || true
+    fi
+  fi
+  git init && agy --add-dir "$(realpath .)"
 }
 
 # Function to list, search and resume opencode sessions globally
